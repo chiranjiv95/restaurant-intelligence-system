@@ -9,3 +9,22 @@ app = FastAPI(
 @app.get("/")
 def home():
     return {"message": "Restaurant Intelligence API is running!"}
+
+@app.get("/restaurants")
+def get_restaurants():
+    return [
+        {
+            "id":1,
+            "name":"Spice Garden",
+            "city":"Cuttack",
+            "cuisine":["Indian", "Chinese"],
+            "rating":4.3
+        },
+        {
+            "id":2,
+            "name":"Food Junction",
+            "city":"Bhubaneshwar",
+            "cuisine":["Indian", "Italian"],
+            "rating":4.5
+        }
+    ]
