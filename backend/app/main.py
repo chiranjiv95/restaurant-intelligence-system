@@ -1,4 +1,11 @@
-from fastapi import FastAPI
+from fastapi import FastAPI 
+from pydantic import BaseModel, Field
+
+class RestaurantCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=100)
+    city: str = Field(min_length=2)
+    cuisine: list[str] = Field(min_length=1)
+    rating: float = Field(ge=0, le=5)
 
 app = FastAPI(
     title="Restaurant Intelligence System",
@@ -28,3 +35,11 @@ def get_restaurants():
             "rating":4.5
         }
     ]
+
+
+@app.post("/restaurants")
+def create_restaurant(restaurant: RestaurantCreate):
+    return {
+        "message": "Restaurant received successfully",
+        "restaurant": restaurant
+    }
