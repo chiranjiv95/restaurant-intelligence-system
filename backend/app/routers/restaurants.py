@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from ..dependencies import get_db
 from ..models import Restaurant
-from ..schemas import RestaurantCreate
+from ..schemas import RestaurantCreate, RestaurantResponse
 
 
 router = APIRouter(
@@ -11,12 +11,12 @@ router = APIRouter(
     tags=["Restaurants"]
 )
 
-@router.get("/")
+@router.get("/", response_model=list[RestaurantResponse])
 def get_restaurants(db: Session = Depends(get_db)):
     restaurants = db.query(Restaurant).all()
     return restaurants
 
-@router.post("/")
+@router.post("/", response_model=RestaurantResponse)
 def create_restaurant(
     restaurant: RestaurantCreate,
     db: Session = Depends(get_db)
@@ -29,7 +29,7 @@ def create_restaurant(
 
     return db_restaurant
 
-@router.put("/{restaurant_id}")
+@router.put("/{restaurant_id}", response_model=RestaurantResponse)
 def update_restaurant(
     restaurant_id: int,
     restaurant: RestaurantCreate,

@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 
 class RestaurantCreate(BaseModel):
@@ -6,3 +6,12 @@ class RestaurantCreate(BaseModel):
     city: str = Field(min_length=2)
     cuisine: list[str] = Field(min_length=1)
     rating: float = Field(ge=0, le=5)
+
+class RestaurantResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    city: str
+    cuisine: list[str]
+    rating: float | None
