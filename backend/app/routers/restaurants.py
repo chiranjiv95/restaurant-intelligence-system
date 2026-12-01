@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from ..dependencies import get_db
 from ..models import Restaurant
-from ..schemas import RestaurantCreate, RestaurantResponse
+from ..schemas import RestaurantCreate, RestaurantResponse, RestaurantUpdate
 
 
 router = APIRouter(
@@ -46,6 +46,33 @@ def update_restaurant(
         )
 
     for key, value in restaurant.model_dump().items():
+        setattr(db_restaurant, key, value)
+
+    db.commit()
+    db.refresh(db_restaurant)
+
+    return db_restaurant
+
+
+@router.patch("/{restaurant_id}", response_model=RestaurantResponse)
+def patch_restaurant(
+    restaurant_id: int,
+    restaurant: RestaurantUpdate,
+    db: Session = Depends(get_db)
+):
+    db_restaurant = db.query(Restaurant).filter(
+        Restaurant.id == restaurant_id
+    ).first()
+
+    if db_restaurant is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Restaurant not found"
+        )
+
+    update_data = restaurant.model_dump(exclude_unset=True)
+
+    for key, value in update_data.items():
         setattr(db_restaurant, key, value)
 
     db.commit()
