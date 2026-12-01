@@ -1,6 +1,11 @@
 from fastapi import FastAPI 
 from pydantic import BaseModel, Field
 
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+from fastapi import Depends
+from .dependencies import get_db
+
 class RestaurantCreate(BaseModel):
     name: str = Field(min_length=2, max_length=100)
     city: str = Field(min_length=2)
@@ -12,6 +17,11 @@ app = FastAPI(
     description="An AI-powered restaurant discovery and recommendation platform",
     version="0.1.0"
 )
+
+@app.get("/health/db")
+def check_database(db: Session = Depends(get_db)):
+    result = db.execute(text("SELECT 1"))
+    return {"database": "connected", "result": result.scalar()}
 
 @app.get("/")
 def home():
