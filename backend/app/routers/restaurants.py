@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from ..dependencies import get_db
@@ -11,12 +11,12 @@ router = APIRouter(
     tags=["Restaurants"]
 )
 
-@router.get("/", response_model=list[RestaurantResponse])
+@router.get("/", response_model=list[RestaurantResponse], status_code=status.HTTP_200_OK)
 def get_restaurants(db: Session = Depends(get_db)):
     restaurants = db.query(Restaurant).all()
     return restaurants
 
-@router.post("/", response_model=RestaurantResponse)
+@router.post("/", response_model=RestaurantResponse, status_code=status.HTTP_201_CREATED)
 def create_restaurant(
     restaurant: RestaurantCreate,
     db: Session = Depends(get_db)
@@ -29,7 +29,7 @@ def create_restaurant(
 
     return db_restaurant
 
-@router.put("/{restaurant_id}", response_model=RestaurantResponse)
+@router.put("/{restaurant_id}", response_model=RestaurantResponse, status_code=status.HTTP_200_OK)
 def update_restaurant(
     restaurant_id: int,
     restaurant: RestaurantCreate,
@@ -54,7 +54,7 @@ def update_restaurant(
     return db_restaurant
 
 
-@router.delete("/{restaurant_id}")
+@router.delete("/{restaurant_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_restaurant(
     restaurant_id: int,
     db: Session = Depends(get_db)
@@ -71,5 +71,3 @@ def delete_restaurant(
 
     db.delete(db_restaurant)
     db.commit()
-
-    return {"message": "Restaurant deleted successfully"}
