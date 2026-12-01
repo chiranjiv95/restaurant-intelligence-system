@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.engine import URL
 from sqlalchemy.orm import sessionmaker
+from .models import Base
 
 # Load environment variables
 load_dotenv()
@@ -33,3 +34,5 @@ SessionLocal = sessionmaker(
     autocommit=False,
     autoflush=False
 )
+
+Base.metadata.create_all(bind=engine)
