@@ -5,6 +5,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 from fastapi import Depends
 from .dependencies import get_db
+from .models import Restaurant
 
 class RestaurantCreate(BaseModel):
     name: str = Field(min_length=2, max_length=100)
@@ -28,28 +29,20 @@ def home():
     return {"message": "Restaurant Intelligence API is running!"}
 
 @app.get("/restaurants")
-def get_restaurants():
-    return [
-        {
-            "id":1,
-            "name":"Spice Garden",
-            "city":"Cuttack",
-            "cuisine":["Indian", "Chinese"],
-            "rating":4.3
-        },
-        {
-            "id":2,
-            "name":"Food Junction",
-            "city":"Bhubaneshwar",
-            "cuisine":["Indian", "Italian"],
-            "rating":4.5
-        }
-    ]
+def get_restaurants(db: Session = Depends(get_db)):
+    restaurants = db.query(Restaurant).all()
+    return restaurants
 
 
 @app.post("/restaurants")
-def create_restaurant(restaurant: RestaurantCreate):
-    return {
-        "message": "Restaurant received successfully",
-        "restaurant": restaurant
-    }
+def create_restaurant(
+    restaurant: RestaurantCreate,
+    db: Session = Depends(get_db)
+):
+    db_restaurant = Restaurant(**restaurant.model_dump())
+
+    db.add(db_restaurant)
+    db.commit()
+    db.refresh(db_restaurant)
+
+    return db_restaurant
