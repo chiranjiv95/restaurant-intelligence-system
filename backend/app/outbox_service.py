@@ -17,20 +17,29 @@ def get_pending_events(db: Session):
 def process_event(event: OutboxEvent):
     payload = event.payload
 
-    document = build_restaurant_document(payload)
-    embedding = generate_embedding(document)
+    if event.event_type == "restaurant.upsert":
+        document = build_restaurant_document(payload)
+        embedding = generate_embedding(document)
 
-    restaurant_collection.upsert(
-        ids=[str(payload["id"])],
-        documents=[document],
-        embeddings=[embedding],
-        metadatas=[{
-            "name": payload["name"],
-            "city": payload["city"],
-            "cuisine": ", ".join(payload["cuisine"]),
-            "rating": payload["rating"]
-        }]
-    )
+        restaurant_collection.upsert(
+            ids=[str(payload["id"])],
+            documents=[document],
+            embeddings=[embedding],
+            metadatas=[{
+                "name": payload["name"],
+                "city": payload["city"],
+                "cuisine": ", ".join(payload["cuisine"]),
+                "rating": payload["rating"]
+            }]
+        )
+
+    elif event.event_type == "restaurant.delete":
+        restaurant_collection.delete(
+            ids=[str(payload["id"])]
+        )
+
+    else:
+        raise ValueError(f"Unsupported event type: {event.event_type}")
 
 def process_pending_events(db: Session):
     event = get_pending_events(db)

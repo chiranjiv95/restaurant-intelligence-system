@@ -65,6 +65,19 @@ def update_restaurant(
     for key, value in restaurant.model_dump().items():
         setattr(db_restaurant, key, value)
 
+    outbox_event = OutboxEvent(
+        event_type="restaurant.upsert",
+        restaurant_id=db_restaurant.id,
+        payload={
+            "id": db_restaurant.id,
+            "name": db_restaurant.name,
+            "city": db_restaurant.city,
+            "cuisine": db_restaurant.cuisine,
+            "rating": float(db_restaurant.rating) if db_restaurant.rating is not None else None
+        }
+    )
+
+    db.add(outbox_event)
     db.commit()
     db.refresh(db_restaurant)
 
@@ -92,6 +105,19 @@ def patch_restaurant(
     for key, value in update_data.items():
         setattr(db_restaurant, key, value)
 
+    outbox_event = OutboxEvent(
+        event_type="restaurant.upsert",
+        restaurant_id=db_restaurant.id,
+        payload={
+            "id": db_restaurant.id,
+            "name": db_restaurant.name,
+            "city": db_restaurant.city,
+            "cuisine": db_restaurant.cuisine,
+            "rating": float(db_restaurant.rating) if db_restaurant.rating is not None else None
+        }
+    )
+
+    db.add(outbox_event)
     db.commit()
     db.refresh(db_restaurant)
 
@@ -113,15 +139,14 @@ def delete_restaurant(
             detail="Restaurant not found"
         )
 
+    outbox_event = OutboxEvent(
+        event_type="restaurant.delete",
+        restaurant_id=db_restaurant.id,
+        payload={
+            "id": db_restaurant.id
+        }
+    )
+
+    db.add(outbox_event)
     db.delete(db_restaurant)
     db.commit()
-
-@router.get("/search", response_model=list[RestaurantSearchResponse])
-def search_restaurant_endpoint(
-    q: str = Query(min_length=3),
-    limit: int = Query(default=5, ge=1, le=20)
-):
-    return search_restaurants(
-        query=q,
-        n_results=limit
-    )
