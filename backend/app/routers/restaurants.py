@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 
 from ..dependencies import get_db
-from ..models import Restaurant
+from ..models import Restaurant, OutboxEvent
 from ..schemas import RestaurantCreate, RestaurantResponse, RestaurantUpdate, RestaurantSearchResponse
 from ..search_service import search_restaurants
 
@@ -17,6 +17,7 @@ def get_restaurants(db: Session = Depends(get_db)):
     restaurants = db.query(Restaurant).all()
     return restaurants
 
+
 @router.post("/", response_model=RestaurantResponse, status_code=status.HTTP_201_CREATED)
 def create_restaurant(
     restaurant: RestaurantCreate,
@@ -25,6 +26,21 @@ def create_restaurant(
     db_restaurant = Restaurant(**restaurant.model_dump())
 
     db.add(db_restaurant)
+    db.flush()
+
+    outbox_event = OutboxEvent(
+        event_type="restaurant.upsert",
+        restaurant_id=db_restaurant.id,
+        payload={
+            "id": db_restaurant.id,
+            "name": db_restaurant.name,
+            "city": db_restaurant.city,
+            "cuisine": db_restaurant.cuisine,
+            "rating": float(db_restaurant.rating) if db_restaurant.rating is not None else None
+        }
+    )
+
+    db.add(outbox_event)
     db.commit()
     db.refresh(db_restaurant)
 
