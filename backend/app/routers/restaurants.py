@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 
 from ..dependencies import get_db
 from ..models import Restaurant
-from ..schemas import RestaurantCreate, RestaurantResponse, RestaurantUpdate
+from ..schemas import RestaurantCreate, RestaurantResponse, RestaurantUpdate, RestaurantSearchResponse
+from ..search_service import search_restaurants
 
 
 router = APIRouter(
@@ -98,3 +99,13 @@ def delete_restaurant(
 
     db.delete(db_restaurant)
     db.commit()
+
+@router.get("/search", response_model=list[RestaurantSearchResponse])
+def search_restaurant_endpoint(
+    q: str = Query(min_length=3),
+    limit: int = Query(default=5, ge=1, le=20)
+):
+    return search_restaurants(
+        query=q,
+        n_results=limit
+    )

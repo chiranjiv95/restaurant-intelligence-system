@@ -28,3 +28,11 @@ class RestaurantUpdate(BaseModel):
                 raise ValueError(f"{field_name} cannot be null")
 
         return self
+
+class RestaurantSearchResponse(BaseModel):
+    id: int
+    name: str
+    city: str
+    cuisine: list[str]
+    rating: float | None
+    distance: float
