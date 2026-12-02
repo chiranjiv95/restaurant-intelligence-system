@@ -10,7 +10,8 @@ def get_pending_events(db: Session):
         db.query(OutboxEvent)
         .filter(OutboxEvent.status == "pending")
         .order_by(OutboxEvent.created_at)
-        .all()
+        .with_for_update(skip_locked=True)
+        .first()
     )
 
 def process_event(event: OutboxEvent):
@@ -32,25 +33,21 @@ def process_event(event: OutboxEvent):
     )
 
 def process_pending_events(db: Session):
-    events = get_pending_events(db)
+    event = get_pending_events(db)
 
-    for event in events:
-        event_id = event.id
+    if event is None:
+        return
 
-        try:
-            process_event(event)
+    try:
+        process_event(event)
 
-            event.status = "processed"
-            event.attempts += 1
-            event.last_error = None
+    except Exception as error:
+        event.attempts += 1
+        event.last_error = str(error)
 
-            db.commit()
+    else:
+        event.status = "processed"
+        event.attempts += 1
+        event.last_error = None
 
-        except Exception as error:
-            db.rollback()
-
-            event = db.get(OutboxEvent, event_id)
-            event.attempts += 1
-            event.last_error = str(error)
-
-            db.commit()
+    db.commit()
