@@ -37,9 +37,24 @@ def ask_restaurant_question(question: str):
     )
 
     documents = results["documents"][0]
+    metadata = results["metadatas"][0]
+    ids = results["ids"][0]
+
+    sources = []
+
+    for i in range(len(ids)):
+        source = {
+            "id": int(ids[i]),
+            "name": metadata[i]["name"]
+        }
+
+        sources.append(source)
 
     if not documents:
-        return "I couldn't find relevant restaurant information to answer your question."
+        return {
+            "answer": "I couldn't find relevant restaurant information to answer your question.",
+            "sources": []
+        }
 
     context = "\n".join(documents)
 
@@ -66,11 +81,16 @@ def ask_restaurant_question(question: str):
         ]
     )
 
-    return response["message"]["content"]
+    return {
+        "answer": response["message"]["content"],
+        "sources": sources
+    }
 
 
 if __name__ == "__main__":
-    answer = ask_restaurant_question(
-        "Which restaurant in Cuttack offers free home delivery?"
+    result = ask_restaurant_question(
+        "Recommend Indian restaurants in Cuttack"
     )
-    print(answer)
+
+    print("Answer:", result["answer"])
+    print("Sources:", result["sources"])
