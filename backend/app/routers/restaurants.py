@@ -1,10 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from ..dependencies import get_db
 from ..models import Restaurant, OutboxEvent
-from ..schemas import RestaurantCreate, RestaurantResponse, RestaurantUpdate, RestaurantSearchResponse
-from ..search_service import search_restaurants
+from ..schemas import RestaurantCreate, RestaurantResponse, RestaurantUpdate
 
 
 router = APIRouter(
