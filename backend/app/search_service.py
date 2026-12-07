@@ -37,6 +37,10 @@ def ask_restaurant_question(question: str):
     )
 
     documents = results["documents"][0]
+
+    if not documents:
+        return "I couldn't find relevant restaurant information to answer your question."
+
     context = "\n".join(documents)
 
     prompt = f"""
