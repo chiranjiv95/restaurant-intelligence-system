@@ -3,8 +3,8 @@ from sqlalchemy.orm import Session
 
 from ..dependencies import get_db
 from ..models import Restaurant, OutboxEvent
-from ..schemas import RestaurantCreate, RestaurantResponse, RestaurantUpdate
-
+from ..schemas import RestaurantCreate, RestaurantResponse, RestaurantUpdate, RestaurantQuestionRequest, RestaurantQuestionResponse
+from ..search_service import ask_restaurant_question
 
 router = APIRouter(
     prefix="/restaurants",
@@ -149,3 +149,11 @@ def delete_restaurant(
     db.add(outbox_event)
     db.delete(db_restaurant)
     db.commit()
+
+
+@router.post(
+    "/ask",
+    response_model=RestaurantQuestionResponse
+)
+def ask_restaurant(request: RestaurantQuestionRequest):
+    return ask_restaurant_question(request.question)

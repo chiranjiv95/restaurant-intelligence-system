@@ -36,3 +36,14 @@ class RestaurantSearchResponse(BaseModel):
     cuisine: list[str]
     rating: float | None
     distance: float
+
+class RestaurantQuestionRequest(BaseModel):
+    question: str = Field(min_length=3)
+
+class RestaurantSource(BaseModel):
+    id: int
+    name: str
+    
+class RestaurantQuestionResponse(BaseModel):
+    answer: str
+    sources: list[RestaurantSource]
